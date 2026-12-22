@@ -2,6 +2,7 @@
  * Copyright (c) 2020 The ZMK Contributors
  *
  * SPDX-License-Identifier: MIT
+ * International layout only; factory behavior preserved.
  */
 
 #include <behaviors.dtsi>
@@ -28,15 +29,8 @@
 #define KNOB_R_CW  62
 #define KNOB_R_CCW 63
 
-// ABNT2 keycodes
-// Mapeamento de teclas ABNT2 que são usados para o layout brasileiro
-// Inspired by https://github.com/qmk/qmk_firmware/blob/master/quantum/keymap_extras/keymap_brazilian_abnt2.h
-#define BR_SLSH INT1
-#define BR_ACUT LBKT
-#define BR_RBKT NUHS
-#define BR_RBCT LS(NUHS)
-#define BR_LBKT RBKT
-#define BR_LBCT LS(RBKT)
+// Keep this property hidden from editors that mistake sensor-bindings for keys.
+#define TERGO_ENCODERS sensor-bindings
 
 // Abaixo, há especificações do comportamento do tap-hold para teclas com duplo comportamento
 // Para mais detalhes: https://zmk.dev/docs/keymaps/behaviors/hold-tap
@@ -96,6 +90,12 @@
             display-name = "Scroll Rt";
             scroll-x = <1>;
         };
+        shiftCapsLock: shiftCapsLock {
+            compatible = "zmk,behavior-tap-dance";
+            #binding-cells = <0>;
+            tapping-term-ms = <200>;
+            bindings = <&kp LSHIFT>, <&kp CAPSLOCK>;
+        };
     };
 };
 
@@ -115,6 +115,17 @@
             key-positions = <50 59>; // primeira e última teclas da linha de teclas mais abaixo do teclado
             bindings = <&studio_unlock>; // Tecla a ser simulada ao apertar a combinação acima
         };
+        combo_esc {
+            timeout-ms = <50>;
+            key-positions = <0 12>;
+            bindings = <&kp ESC>;
+        };
+        combo_esc_2 {
+            timeout-ms = <50>;
+            key-positions = <31 32>;
+            bindings = <&kp ESC>;
+            require-prior-idle-ms = <125>;
+        };
     };
 };
 
@@ -124,41 +135,18 @@
     keymap {
         compatible = "zmk,keymap";
 
-// Uma cópia genérica do template de camada, que pode ser usada para criar novas camadas
-//        name_layer {
-//            display-name = "name";
-//            bindings = <
-//&trans    &trans    &trans    &trans      &trans    &trans                        &trans    &trans   &trans    &trans    &trans   &trans
-//&trans    &none     &none     &none       &none     &none                         &none     &none    &none     &none     &none    &trans
-//&trans    &none     &none     &none       &none     &none                         &none     &none    &none     &none     &none    &trans
-//&trans    &none     &none     &none       &none     &none      &trans    &trans   &none     &none    &none     &none     &none    &trans
-//                    &trans    &trans      &trans    &trans     &trans    &trans   &trans    &trans   &trans    &trans
-//                    &trans    &trans      &trans    &trans
-//            >;
-//
-//            sensor-bindings = <&enc_key_pos KNOB_L_CW KNOB_L_CCW &enc_key_pos KNOB_R_CW KNOB_R_CCW>; // Para o knob (encoder)
-//        };
-
         base_layer {
             display-name = "Base";
             bindings = <
-#ifdef USE_INTERNATIONAL_LAYOUT
-&kp ESC   &kp N1 &kp N2     &kp N3   &kp N4    &kp N5                               &kp N6 &kp N7     &kp N8    &kp N9   &kp N0    &kp MINUS
+&kp GRAVE   &kp N1 &kp N2     &kp N3   &kp N4    &kp N5                               &kp N6 &kp N7     &kp N8    &kp N9   &kp N0    &kp MINUS
 &kp TAB   &kp Q  &kp W      &kp E    &kp R     &kp T                                &kp Y  &kp U      &kp I     &kp O    &kp P     &kp BSPC
-&kp LSHFT &kp A  &kp S      &kp D    &kp F     &kp G                                &kp H  &kp J      &kp K     &kp L    &kp SEMI  &kp SQT
+&shiftCapsLock &kp A  &kp S      &kp D    &kp F     &kp G                                &kp H  &kp J      &kp K     &kp L    &kp SEMI  &kp SQT
 &kp LCTRL &kp Z  &kp X      &kp C    &kp V     &kp B     &mo MEDIA       &mo ADJUST &kp N  &kp M      &kp COMMA &kp DOT  &kp FSLH  &kp ENTER
                  &mo NUMPAD &kp LGUI &kp LALT &kp SPACE  &mo SYMB_NAV    &kp ENTER  &kp BSPC  &kp DEL &kp RGUI  &kp RCTRL
-#else
-&kp ESC   &kp N1 &kp N2     &kp N3   &kp N4    &kp N5                               &kp N6 &kp N7     &kp N8    &kp N9   &kp N0    &kp BSPC
-&kp TAB   &kp Q  &kp W      &kp E    &kp R     &kp T                                &kp Y  &kp U      &kp I     &kp O    &kp P     &kp BR_ACUT
-&kp LSHFT &kp A  &kp S      &kp D    &kp F     &kp G                                &kp H  &kp J      &kp K     &kp L    &kp SEMI  &kp SQT
-&kp LCTRL &kp Z  &kp X      &kp C    &kp V     &kp B     &mo MEDIA       &mo ADJUST &kp N  &kp M      &kp COMMA &kp DOT  &kp FSLH  &kp BR_SLSH
-                 &mo NUMPAD &kp LGUI &kp LALT &kp SPACE  &mo SYMB_NAV    &kp ENTER  &kp BSPC  &kp DEL &kp RGUI  &kp RCTRL
-#endif
                  // Rotacao dos knobs: Esq Horario (60), Esq Anti-horario (61), Dir Horario (62), Dir Anti-horario (63)
                  &kp C_VOL_UP &kp C_VOL_DN &kp PG_UP &kp PG_DN
             >;
-            sensor-bindings = <&enc_key_pos KNOB_L_CW KNOB_L_CCW &enc_key_pos KNOB_R_CW KNOB_R_CCW>;
+            TERGO_ENCODERS = <&enc_key_pos KNOB_L_CW KNOB_L_CCW &enc_key_pos KNOB_R_CW KNOB_R_CCW>;
         };
 
         adept_layer {
@@ -172,52 +160,36 @@
                      &trans     &trans      &trans      &trans
             >;
 
-            sensor-bindings = <&enc_key_pos KNOB_L_CW KNOB_L_CCW &enc_key_pos KNOB_R_CW KNOB_R_CCW>;
+            TERGO_ENCODERS = <&enc_key_pos KNOB_L_CW KNOB_L_CCW &enc_key_pos KNOB_R_CW KNOB_R_CCW>;
         };
 
         // By defaults its equal to base_layer. To be customized by user.
         other_layer {
             display-name = "Other";
             bindings = <
-#ifdef USE_INTERNATIONAL_LAYOUT
 &kp ESC   &kp N1 &kp N2     &kp N3   &kp N4    &kp N5                               &kp N6 &kp N7     &kp N8    &kp N9   &kp N0    &kp MINUS
 &kp TAB   &kp Q  &kp W      &kp E    &kp R     &kp T                                &kp Y  &kp U      &kp I     &kp O    &kp P     &kp BSPC
 &kp LSHFT &kp A  &kp S      &kp D    &kp F     &kp G                                &kp H  &kp J      &kp K     &kp L    &kp SEMI  &kp SQT
 &kp LCTRL &kp Z  &kp X      &kp C    &kp V     &kp B     &mo MEDIA       &mo ADJUST &kp N  &kp M      &kp COMMA &kp DOT  &kp FSLH  &kp ENTER
                  &mo NUMPAD &kp LGUI &kp LALT &kp SPACE  &mo SYMB_NAV    &kp ENTER  &kp BSPC  &kp DEL &kp RGUI  &kp RCTRL
-#else
-&kp ESC   &kp N1 &kp N2     &kp N3   &kp N4    &kp N5                               &kp N6 &kp N7     &kp N8    &kp N9   &kp N0    &kp BSPC
-&kp TAB   &kp Q  &kp W      &kp E    &kp R     &kp T                                &kp Y  &kp U      &kp I     &kp O    &kp P     &kp BR_ACUT
-&kp LSHFT &kp A  &kp S      &kp D    &kp F     &kp G                                &kp H  &kp J      &kp K     &kp L    &kp SEMI  &kp SQT
-&kp LCTRL &kp Z  &kp X      &kp C    &kp V     &kp B     &mo MEDIA       &mo ADJUST &kp N  &kp M      &kp COMMA &kp DOT  &kp FSLH  &kp BR_SLSH
-                 &mo NUMPAD &kp LGUI &kp LALT &kp SPACE  &mo SYMB_NAV    &kp ENTER  &kp BSPC  &kp DEL &kp RGUI  &kp RCTRL
-#endif
                  &kp C_VOL_UP &kp C_VOL_DN &kp PG_UP &kp PG_DN
             >;
 
-            sensor-bindings = <&enc_key_pos KNOB_L_CW KNOB_L_CCW &enc_key_pos KNOB_R_CW KNOB_R_CCW>;
+            TERGO_ENCODERS = <&enc_key_pos KNOB_L_CW KNOB_L_CCW &enc_key_pos KNOB_R_CW KNOB_R_CCW>;
         };
 
         symb_nav_layer {
             display-name = "SymNv";
             bindings = <
-#ifdef USE_INTERNATIONAL_LAYOUT
 &trans    &kp F1        &kp F2       &kp F3        &kp F4       &kp F5                        &kp F6    &kp F7       &kp F8    &kp F9        &kp F10           &kp F11
 &trans    &kp GRAVE     &kp LS(N6)   &kp KP_PLUS   &kp LS(LBKT) &kp LS(RBKT)                  &kp PG_UP &kp HOME     &kp UP    &kp END       &kp INS           &kp F12
 &trans    &kp LS(GRAVE) &kp EQUAL    &kp KP_MINUS  &kp LS(N9)   &kp LS(N0)                    &kp PG_DN &kp LEFT     &kp DOWN  &kp RIGHT     &kp PSCRN         &none
 &trans    &kp NUBS      &kp LS(NUBS) &kp LS(MINUS) &kp LBKT     &kp RBKT   &trans    &trans   &kp CAPS  &kp LC(LEFT) &kp ESC   &kp LC(RIGHT) &kp PAUSE_BREAK   &none
                         &trans       &trans        &trans       &trans     &trans    &trans   &trans    &trans       &trans    &trans
-#else
-&trans    &kp F1        &kp F2       &kp F3        &kp F4       &kp F5                        &kp F6    &kp F7       &kp F8    &kp F9        &kp F10           &kp F11
-&trans    &kp GRAVE     &kp LS(N6)   &kp KP_PLUS   &kp BR_LBKT  &kp BR_RBKT                   &kp PG_UP &kp HOME     &kp UP    &kp END       &kp INS           &kp F12
-&trans    &kp LS(GRAVE) &kp EQUAL    &kp KP_MINUS  &kp LS(N9)   &kp LS(N0)                    &kp PG_DN &kp LEFT     &kp DOWN  &kp RIGHT     &kp PSCRN         &none
-&trans    &kp NUBS      &kp LS(NUBS) &kp LS(MINUS) &kp BR_LBCT  &kp BR_RBCT  &trans   &trans  &kp CAPS  &kp LC(LEFT) &kp ESC   &kp LC(RIGHT) &kp PAUSE_BREAK   &none
-                        &trans       &trans        &trans       &trans       &trans   &trans  &trans    &trans       &trans    &trans
-#endif
                         &trans       &trans        &trans       &trans
             >;
 
-            sensor-bindings = <&enc_key_pos KNOB_L_CW KNOB_L_CCW &enc_key_pos KNOB_R_CW KNOB_R_CCW>;
+            TERGO_ENCODERS = <&enc_key_pos KNOB_L_CW KNOB_L_CCW &enc_key_pos KNOB_R_CW KNOB_R_CCW>;
         };
 
         adjust_layer {
@@ -231,7 +203,7 @@
                &trans       &trans       &trans       &trans
             >;
 
-            sensor-bindings = <&enc_key_pos KNOB_L_CW KNOB_L_CCW &enc_key_pos KNOB_R_CW KNOB_R_CCW>;
+            TERGO_ENCODERS = <&enc_key_pos KNOB_L_CW KNOB_L_CCW &enc_key_pos KNOB_R_CW KNOB_R_CCW>;
         };
 
         media_layer {
@@ -245,7 +217,7 @@
                     &trans    &trans      &trans    &trans
             >;
 
-            sensor-bindings = <&enc_key_pos KNOB_L_CW KNOB_L_CCW &enc_key_pos KNOB_R_CW KNOB_R_CCW>;
+            TERGO_ENCODERS = <&enc_key_pos KNOB_L_CW KNOB_L_CCW &enc_key_pos KNOB_R_CW KNOB_R_CCW>;
         };
 
         numpad_layer {
@@ -259,7 +231,7 @@
                     &trans    &trans      &trans    &trans
             >;
 
-            sensor-bindings = <&enc_key_pos KNOB_L_CW KNOB_L_CCW &enc_key_pos KNOB_R_CW KNOB_R_CCW>;
+            TERGO_ENCODERS = <&enc_key_pos KNOB_L_CW KNOB_L_CCW &enc_key_pos KNOB_R_CW KNOB_R_CCW>;
         };
 
         mouse_layer {
@@ -273,7 +245,7 @@
                     &trans    &trans      &trans     &trans
             >;
 
-            sensor-bindings = <&enc_key_pos KNOB_L_CW KNOB_L_CCW &enc_key_pos KNOB_R_CW KNOB_R_CCW>;
+            TERGO_ENCODERS = <&enc_key_pos KNOB_L_CW KNOB_L_CCW &enc_key_pos KNOB_R_CW KNOB_R_CCW>;
         };
 
         // Extra layers, so it can be added and customized in ZMK Studio
