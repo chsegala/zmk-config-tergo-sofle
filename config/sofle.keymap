@@ -144,7 +144,7 @@
 &kp LCTRL &kp Z  &kp X      &kp C    &kp V     &kp B     &mo MEDIA       &mo ADJUST &kp N  &kp M      &kp COMMA &kp DOT  &kp FSLH  &kp EQUAL
                  &mo NUMPAD &kp LALT &kp LGUI &kp SPACE  &mo SYMB_NAV    &kp ENTER  &kp BSPC  &kp LBKT &kp RBKT  &kp RCTRL
                  // Rotacao dos knobs: Esq Horario (60), Esq Anti-horario (61), Dir Horario (62), Dir Anti-horario (63)
-                 &kp C_VOL_UP &kp C_VOL_DN &kp PG_UP &kp PG_DN
+                 &kp C_VOL_DN &kp C_VOL_UP &kp PG_DN &kp PG_UP
             >;
             TERGO_ENCODERS = <&enc_key_pos KNOB_L_CW KNOB_L_CCW &enc_key_pos KNOB_R_CW KNOB_R_CCW>;
         };
